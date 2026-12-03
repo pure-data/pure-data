@@ -25,15 +25,19 @@ namespace eval ::dialog_font:: {
 # might use apply for "stretch"
 proc ::dialog_font::do_apply {mytoplevel myfontsize stretchval whichstretch} {
     if {$mytoplevel eq ".pdwindow"} {
+        set fontsize $myfontsize
+        if {$::windowingsystem eq "aqua" && $::tcl_version >= 9.0} {
+            set fontsize -$fontsize
+        }
         foreach font [font names] {
-            font configure $font -size $myfontsize
+            font configure $font -size $fontsize
         }
         if {[winfo exists ${mytoplevel}.text]} {
             set font [lindex [${mytoplevel}.text.internal cget -font] 0]
             if { ${font} eq {} } {
                 set font $::font_family
             }
-            ${mytoplevel}.text.internal configure -font [list $font $myfontsize]
+            ${mytoplevel}.text.internal configure -font [list $font $fontsize]
 
             # try to adjust the width of the Pd-console to 80 chars
             catch {
