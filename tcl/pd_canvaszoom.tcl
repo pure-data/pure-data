@@ -290,9 +290,10 @@ proc ::pd_canvaszoom::zoominit {mytoplevel} {
             set wheelfactor [expr {$::tcl_version < 8.7 ? -120 : -1}]
             bind ${c} <${::modifier}-MouseWheel> \
                 "::pd_canvaszoom::delayed_stepzoom %W \[expr {%D*$wheelfactor}]"
-            # on MacOS mousewheel-button is button-3
-            bind ${c} <ButtonPress-3> {%W scan mark %x %y}
-            bind ${c} <B3-Motion> {%W scan dragto %x %y 1}
+            # mousewheel/middle button: button-3 on Tk8, button-2 on Tk9
+            set panbtn [expr {$::tcl_version < 9.0 ? 3 : 2}]
+            bind ${c} <ButtonPress-$panbtn> {%W scan mark %x %y}
+            bind ${c} <B${panbtn}-Motion> {%W scan dragto %x %y 1}
         }
         "win32" {
             bind ${c} <${::modifier}-MouseWheel> {::pd_canvaszoom::delayed_stepzoom %W %D}
