@@ -285,17 +285,28 @@ proc ::pd_canvaszoom::zoominit {mytoplevel} {
             bind ${c} <B2-Motion> {%W scan dragto %x %y 1}
         }
         "aqua" {
-            # on MacOS, mousewheel is upside down and scaled differently
-            bind ${c} <${::modifier}-MouseWheel> {::pd_canvaszoom::delayed_stepzoom %W [expr %D*-120]}
-            # on MacOS mousewheel-button is button-3
-            bind ${c} <ButtonPress-3> {%W scan mark %x %y}
-            bind ${c} <B3-Motion> {%W scan dragto %x %y 1}
+            # on MacOS, mousewheel is upside down
+            # Tk8.6 reports +/-1 per notch; Tk8.7+ uses +/-120 like other platforms
+            set wheelfactor [expr {$::tcl_version < 8.7 ? -120 : -1}]
+            bind ${c} <${::modifier}-MouseWheel> \
+                "::pd_canvaszoom::delayed_stepzoom %W \[expr {%D*$wheelfactor}]"
+            # mousewheel/middle button: button-3 on Tk8, button-2 on Tk9
+            set panbtn [expr {$::tcl_version < 9.0 ? 3 : 2}]
+            bind ${c} <ButtonPress-$panbtn> {%W scan mark %x %y}
+            bind ${c} <B${panbtn}-Motion> {%W scan dragto %x %y 1}
         }
         "win32" {
             bind ${c} <${::modifier}-MouseWheel> {::pd_canvaszoom::delayed_stepzoom %W %D}
             bind ${c} <ButtonPress-2> {%W scan mark %x %y}
             bind ${c} <B2-Motion> {%W scan dragto %x %y 1}
         }
+    }
+
+    # Tk9: trackpad is <TouchpadScroll>; aqua sign matches MouseWheel.
+    set zoomsign [expr {$::windowingsystem eq "aqua" ? -1 : 1}]
+    catch {
+        bind ${c} <${::modifier}-TouchpadScroll> \
+            "::pd_canvaszoom::touchpad_stepzoom %W %D $zoomsign"
     }
 }
 
@@ -315,7 +326,7 @@ proc ::pd_canvaszoom::scroll_point_to {c xcanvas ycanvas xwin ywin} {
 
 proc ::pd_canvaszoom::delete_toastzoom {w} {
     if [winfo exists $w] {
-        wm withdraw $w
+        destroy $w
     }
 }
 
@@ -324,26 +335,34 @@ proc ::pd_canvaszoom::toastzoom {c} {
     if { ! [info exists zdepth($c)] } {return}
     set ::pd_canvaszoom::zoomtext($c) "[expr int($zdepth($c) * 100)]%"
 
-    set zwindow "${c}.canvaszoom"
+    set zwindow [winfo toplevel $c].canvaszoom
     if {![winfo exists ${zwindow} ]} {
-        toplevel ${zwindow}
-        wm overrideredirect ${zwindow} 1
+        frame ${zwindow} -relief solid -borderwidth 1
         label ${zwindow}.label \
-            -highlightthick 0 -relief solid -borderwidth 1 \
+            -highlightthick 0 -relief flat -borderwidth 0 \
             -font TkFixedFont \
             -textvariable ::pd_canvaszoom::zoomtext($c)
-        pack ${zwindow}.label -expand 1 -fill x
+        pack ${zwindow}.label -expand 1 -fill both
     }
-    wm deiconify ${zwindow}
-
-    set geometry [format +%d+%d [expr [winfo rootx ${c}] + 3] [expr [winfo rooty ${c}] + 3]]
-    wm geometry ${zwindow} ${geometry}
-    after idle "[list wm geometry ${zwindow} ${geometry}]; raise ${zwindow}"
-
+    place ${zwindow} -in $c -x 3 -y 3 -anchor nw
     raise ${zwindow}
 
     after cancel ::pd_canvaszoom::delete_toastzoom ${zwindow}
     after 1200   ::pd_canvaszoom::delete_toastzoom ${zwindow}
+}
+
+set ::pd_canvaszoom::touchpad_accum 0
+proc ::pd_canvaszoom::touchpad_stepzoom {c packed sign} {
+    lassign [tk::PreciseScrollDeltas $packed] deltaX deltaY
+    if {$deltaY == 0} {return}
+    variable touchpad_accum
+    set notch $::pd_canvaszoom::steps_by_octave
+    set touchpad_accum [expr $touchpad_accum + $sign * $deltaY]
+    while {abs($touchpad_accum) >= $notch} {
+        set dir [expr {$touchpad_accum > 0 ? 1 : -1}]
+        set touchpad_accum [expr $touchpad_accum - $dir * $notch]
+        ::pd_canvaszoom::delayed_stepzoom $c [expr $dir * $notch]
+    }
 }
 
 set ::pd_canvaszoom::stepzoom_task {}

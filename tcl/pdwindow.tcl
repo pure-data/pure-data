@@ -435,7 +435,11 @@ proc ::pdwindow::create_window {} {
     # TODO figure out how to make the menu traversable with the keyboard
     #.pdwindow.header.logmenu configure -takefocus 1
     pack .pdwindow.header.logmenu -side left
-    text .pdwindow.text -relief raised -bd 2 -font [list $::font_family $::pdwindow::font_size] \
+    set fontsize $::pdwindow::font_size
+    if {$::windowingsystem eq "aqua" && $::tcl_version >= 9.0} {
+        set fontsize -$fontsize
+    }
+    text .pdwindow.text -relief raised -bd 2 -font [list $::font_family $fontsize] \
         -highlightthickness 0 -borderwidth 1 -relief flat \
         -yscrollcommand ".pdwindow.scroll set" -width 80 \
         -undo false -autoseparators false -maxundo 1 -takefocus 0
