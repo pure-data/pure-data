@@ -1,8 +1,4 @@
-/* Copyright (c) 1999 Miller Puckette.  The
-contents of this file are free for any use, but BOTH THE AUTHOR AND UCSD
-DISCLAIM ALL WARRANTIES related to it.  Although not written in Java, this
-still should not be used to control any machinery containing a sharp blade or
-combustible materiel, or as part of any life support system or weapon. */
+/* Copyright (c) 2005 Miller Puckette.  BSD licensed.  No warranties. */
 
 #include "m_pd.h"
 #include <math.h>
