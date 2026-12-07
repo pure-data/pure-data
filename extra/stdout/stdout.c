@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 #ifdef _WIN32
+#include <io.h>
 #include <fcntl.h>
 #endif
 

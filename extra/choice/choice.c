@@ -1,14 +1,7 @@
 /* choice -- match incoming list against a collection of stored templates. */
 
-/*  Copyright 1999 Miller Puckette.
-Permission is granted to use this software for any purpose provided you
-keep this copyright notice intact.
+/* Copyright (c) 2005 Miller Puckette.  BSD licensed.  No warranties. */
 
-THE AUTHOR AND HIS EMPLOYERS MAKE NO WARRANTY, EXPRESS OR IMPLIED,
-IN CONNECTION WITH THIS SOFTWARE.
- 
-This file is downloadable from http://www.crca.ucsd.edu/~msp .
-*/
 
 #include "m_pd.h"
 #include <math.h>
