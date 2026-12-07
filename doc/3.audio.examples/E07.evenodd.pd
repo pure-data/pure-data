@@ -5,7 +5,11 @@
 #X obj 322 186 mod 11;
 #N canvas 0 0 450 300 (subpatch) 0;
 #X array E07 11 float 2;
+#A color 0;
+#A width 2;
 #X coords 0 96 11 36 200 160 1 0 0;
+#X yticks 36 12 1;
+#X ylabel 11.4 36 48 60 72 84 96;
 #X restore 550 74 graph;
 #X floatatom 268 88 5 10 999 0 - - - 0;
 #X obj 288 288 mtof;
@@ -31,7 +35,7 @@
 #X obj 84 245 adsr 70 10 90 50 500, f 24;
 #X obj 288 265 +;
 #X floatatom 323 265 5 -48 120 0 - - - 0;
-#N canvas 788 323 531 210 make-table 1;
+#N canvas 788 323 531 210 make-table 0;
 #X obj 111 86 loadbang;
 #X text 70 21 This patch loads a sequence of pitches into E07. The values are floating-point \, so we could use microtones (60.5 \, for example) if we wish.;
 #X msg 111 114 \; E07 0 54 55 57 63 61 67 71 57 70 61 63 \; E07 yticks 36 12 1 \; E07 ylabel 11.4 36 48 60 72 84 96;
