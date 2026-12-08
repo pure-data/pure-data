@@ -296,6 +296,21 @@ t_ex_func ex_funcs[] = {
  *              if fltret is set return float
  *              otherwise return value based on regular typechecking,
  */
+/*
+ * floating point precision of the math functions: the values of expr are
+ * t_float, so with a 32 bit t_float the C99 float functions (sinf, cosf, ...)
+ * are sufficient. Calling the double versions costs a lot on CPUs without
+ * hardware double precision (e.g. embedded targets).
+ */
+#if PD_FLOATSIZE == 32
+#define EXPR_FLT        (float)
+#define EXPR_CAT(a, b)  a##b
+#define EXPR_MATH(x)    EXPR_CAT(x, f)
+#else
+#define EXPR_FLT        (double)
+#define EXPR_MATH(x)    x
+#endif
+
 #define FUNC_EVAL(left, right, func, leftfuncast, rightfuncast, optr, fltret) \
 switch (left->ex_type) {                                                \
 case ET_INT:                                                            \
@@ -684,7 +699,7 @@ ex_pow(t_expr *e, long int argc, struct ex_ex *argv, struct ex_ex *optr)
 
         left = argv++;
         right = argv;
-        FUNC_EVAL(left, right, pow, (double), (double), optr, 1);
+        FUNC_EVAL(left, right, EXPR_MATH(pow), EXPR_FLT, EXPR_FLT, optr, 1);
 }
 
 /*
@@ -701,7 +716,7 @@ ex_sqrt(t_expr *e, long int argc, struct ex_ex *argv, struct ex_ex *optr)
 
         left = argv++;
 
-        FUNC_EVAL_UNARY(left, sqrt, (double), optr, 1);
+        FUNC_EVAL_UNARY(left, EXPR_MATH(sqrt), EXPR_FLT, optr, 1);
 }
 
 /*
@@ -718,7 +733,7 @@ ex_exp(t_expr *e, long int argc, struct ex_ex *argv, struct ex_ex *optr)
 
         left = argv++;
 
-        FUNC_EVAL_UNARY(left, exp, (double), optr, 1);
+        FUNC_EVAL_UNARY(left, EXPR_MATH(exp), EXPR_FLT, optr, 1);
 }
 
 /*
@@ -735,7 +750,7 @@ ex_log(t_expr *e, long int argc, struct ex_ex *argv, struct ex_ex *optr)
 
         left = argv++;
 
-        FUNC_EVAL_UNARY(left, log10, (double), optr, 1);
+        FUNC_EVAL_UNARY(left, EXPR_MATH(log10), EXPR_FLT, optr, 1);
 }
 
 /*
@@ -752,7 +767,7 @@ ex_ln(t_expr *e, long int argc, struct ex_ex *argv, struct ex_ex *optr)
 
         left = argv++;
 
-        FUNC_EVAL_UNARY(left, log, (double), optr, 1);
+        FUNC_EVAL_UNARY(left, EXPR_MATH(log), EXPR_FLT, optr, 1);
 }
 
 static void
@@ -766,7 +781,7 @@ ex_sin(t_expr *e, long int argc, struct ex_ex *argv, struct ex_ex *optr)
 
         left = argv++;
 
-        FUNC_EVAL_UNARY(left, sin, (double), optr, 1);
+        FUNC_EVAL_UNARY(left, EXPR_MATH(sin), EXPR_FLT, optr, 1);
 }
 
 static void
@@ -780,7 +795,7 @@ ex_cos(t_expr *e, long int argc, struct ex_ex *argv, struct ex_ex *optr)
 
         left = argv++;
 
-        FUNC_EVAL_UNARY(left, cos, (double), optr, 1);
+        FUNC_EVAL_UNARY(left, EXPR_MATH(cos), EXPR_FLT, optr, 1);
 }
 
 
@@ -795,7 +810,7 @@ ex_tan(t_expr *e, long int argc, struct ex_ex *argv, struct ex_ex *optr)
 
         left = argv++;
 
-        FUNC_EVAL_UNARY(left, tan, (double), optr, 1);
+        FUNC_EVAL_UNARY(left, EXPR_MATH(tan), EXPR_FLT, optr, 1);
 }
 
 static void
@@ -809,7 +824,7 @@ ex_asin(t_expr *e, long int argc, struct ex_ex *argv, struct ex_ex *optr)
 
         left = argv++;
 
-        FUNC_EVAL_UNARY(left, asin, (double), optr, 1);
+        FUNC_EVAL_UNARY(left, EXPR_MATH(asin), EXPR_FLT, optr, 1);
 }
 
 static void
@@ -823,7 +838,7 @@ ex_acos(t_expr *e, long int argc, struct ex_ex *argv, struct ex_ex *optr)
 
         left = argv++;
 
-        FUNC_EVAL_UNARY(left, acos, (double), optr, 1);
+        FUNC_EVAL_UNARY(left, EXPR_MATH(acos), EXPR_FLT, optr, 1);
 }
 
 
@@ -838,7 +853,7 @@ ex_atan(t_expr *e, long int argc, struct ex_ex *argv, struct ex_ex *optr)
 
         left = argv++;
 
-        FUNC_EVAL_UNARY(left, atan, (double), optr, 1);
+        FUNC_EVAL_UNARY(left, EXPR_MATH(atan), EXPR_FLT, optr, 1);
 }
 
 /*
@@ -855,7 +870,7 @@ ex_atan2(t_expr *e, long int argc, struct ex_ex *argv, struct ex_ex *optr)
 
         left = argv++;
         right = argv;
-        FUNC_EVAL(left, right, atan2, (double), (double), optr, 1);
+        FUNC_EVAL(left, right, EXPR_MATH(atan2), EXPR_FLT, EXPR_FLT, optr, 1);
 }
 
 /*
@@ -872,7 +887,7 @@ ex_fmod(t_expr *e, long int argc, struct ex_ex *argv, struct ex_ex *optr)
 
         left = argv++;
         right = argv;
-        FUNC_EVAL(left, right, fmod, (double), (double), optr, 1);
+        FUNC_EVAL(left, right, EXPR_MATH(fmod), EXPR_FLT, EXPR_FLT, optr, 1);
 }
 
 
@@ -920,7 +935,7 @@ ex_sinh(t_expr *e, long int argc, struct ex_ex *argv, struct ex_ex *optr)
 
         left = argv++;
 
-        FUNC_EVAL_UNARY(left, sinh, (double), optr, 1);
+        FUNC_EVAL_UNARY(left, EXPR_MATH(sinh), EXPR_FLT, optr, 1);
 }
 
 static void
@@ -934,7 +949,7 @@ ex_cosh(t_expr *e, long int argc, struct ex_ex *argv, struct ex_ex *optr)
 
         left = argv++;
 
-        FUNC_EVAL_UNARY(left, cosh, (double), optr, 1);
+        FUNC_EVAL_UNARY(left, EXPR_MATH(cosh), EXPR_FLT, optr, 1);
 }
 
 
@@ -949,7 +964,7 @@ ex_tanh(t_expr *e, long int argc, struct ex_ex *argv, struct ex_ex *optr)
 
         left = argv++;
 
-        FUNC_EVAL_UNARY(left, tanh, (double), optr, 1);
+        FUNC_EVAL_UNARY(left, EXPR_MATH(tanh), EXPR_FLT, optr, 1);
 }
 
 
@@ -965,7 +980,7 @@ ex_asinh(t_expr *e, long argc, struct ex_ex *argv, struct ex_ex *optr)
 
         left = argv++;
 
-        FUNC_EVAL_UNARY(left, asinh, (double), optr, 1);
+        FUNC_EVAL_UNARY(left, EXPR_MATH(asinh), EXPR_FLT, optr, 1);
 }
 
 static void
@@ -979,7 +994,7 @@ ex_acosh(t_expr *e, long argc, struct ex_ex *argv, struct ex_ex *optr)
 
         left = argv++;
 
-        FUNC_EVAL_UNARY(left, acosh, (double), optr, 1);
+        FUNC_EVAL_UNARY(left, EXPR_MATH(acosh), EXPR_FLT, optr, 1);
 }
 
 static void
@@ -993,7 +1008,7 @@ ex_atanh(t_expr *e, long argc, struct ex_ex *argv, struct ex_ex *optr)
 
         left = argv++;
 
-        FUNC_EVAL_UNARY(left, atanh, (double), optr, 1);
+        FUNC_EVAL_UNARY(left, EXPR_MATH(atanh), EXPR_FLT, optr, 1);
 }
 #endif
 
