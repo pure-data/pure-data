@@ -458,7 +458,7 @@ void *canvas_undo_set_disconnect(t_canvas *x,
     return (buf);
 }
 
-void canvas_iemgui_set_colors(t_canvas *x, t_symbol *color_type)
+void canvas_gui_set_colors(t_canvas *x, t_symbol *color_type)
 {
     t_gobj *y;
     t_iemgui *iemgui;
@@ -494,6 +494,22 @@ void canvas_iemgui_set_colors(t_canvas *x, t_symbol *color_type)
 
             if (glist_isvisible(x))
                 (*iemgui->x_draw)(y, x, IEM_GUI_DRAW_MODE_CONFIG);
+        }
+        else if (obj_class == garray_class)
+        {
+            t_atom a;
+            SETFLOAT(&a, is_adaptive ? -1 : 0);
+            pd_typedmess(&y->g_pd, gensym("color"), 1, &a);
+        }
+        else if (obj_class == canvas_class && ((t_glist *)y)->gl_isgraph &&
+            !canvas_isabstraction((t_canvas *)y))
+        {
+            t_gobj *g;
+            t_atom a;
+            SETFLOAT(&a, is_adaptive ? -1 : 0);
+            for (g = ((t_glist *)y)->gl_list; g; g = g->g_next)
+                if (pd_class(&g->g_pd) == garray_class)
+                    pd_typedmess(&g->g_pd, gensym("color"), 1, &a);
         }
     }
 }
@@ -5315,8 +5331,8 @@ void g_editor_setup(void)
         gensym("pastechars"), A_GIMME, A_NULL);
     class_addmethod(canvas_class, (t_method)canvas_addscalar,
         gensym("add-scalar"), A_SYMBOL, A_NULL);
-    class_addmethod(canvas_class, (t_method)canvas_iemgui_set_colors,
-        gensym("iemgui_set_colors"), A_SYMBOL, A_NULL);
+    class_addmethod(canvas_class, (t_method)canvas_gui_set_colors,
+        gensym("gui_set_colors"), A_SYMBOL, A_NULL);
 }
 
 void canvas_editor_for_class(t_class *c)

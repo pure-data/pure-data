@@ -42,9 +42,9 @@ dist_libpdtcl_DATA = \
     pd_connect.tcl \
     pd_deken.tcl \
     pd_docsdir.tcl \
+    pd_gui_colors.tcl \
     pd_guiprefs.tcl \
     pd_i18n.tcl \
-    pd_iemgui_colors.tcl \
     pd_menucommands.tcl \
     pd_menus.tcl \
     pdtcl_compat.tcl \

@@ -1397,7 +1397,8 @@ static int rangecolor(int n)    /* 0 to 9 in 5 steps */
 static int numbertocolor(int n)
 {
     int red, green, blue, color = 0;
-    if (n < 0) n = 0;
+    if (n < 0)
+        return (THISGUI->i_foregroundcolor);
     red = n / 100;
     green = n % 10;
     blue = ((n / 10) % 10);
