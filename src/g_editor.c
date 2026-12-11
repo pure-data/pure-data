@@ -2469,7 +2469,7 @@ static void canvas_doclick(t_canvas *x, int xpix, int ypix, int mod, int doit)
             if ((hitbox->g_pd == scalar_class ||
                 canvas_hitbox(x, hitbox, xpix, ypix, &x1, &y1, &x2, &y2, 0))
                     && (clickreturned = gobj_click(hitbox, x, xpix, ypix,
-                        shiftmod, ((mod & CTRLMOD) && (!x->gl_edit)) || altmod,
+                        shiftmod, ((mod & CTRLMOD) * (!x->gl_edit)) + altmod,
                             doubleclick, doit)))
                                 break;
         }
