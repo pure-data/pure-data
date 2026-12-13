@@ -45,7 +45,7 @@
 #X text 48 64 A [struct] object is used to define a Data Structure template and its fields. There should be one [struct] object in each Pd window you are using as a data structure template. The arguments specify the types and names of the fields. The data types are: "float" \, "symbol" \, "text" and "array". Each type needs a field name. Array fields take an extra argument that specifies the template that the array elements should belong to \, and an optional float arqument to initialize the number of elements., f 71;
 #X text 391 352 updated for Pd version 0.57;
 #X text 194 283 notifications -->;
-#N canvas 792 161 595 544 notifications 1;
+#N canvas 792 161 595 544 notifications 0;
 #X obj 140 99 print struct;
 #X obj 166 291 drawpolygon 0 2 0 0 z 0 z z 0 z 0 0;
 #X obj 118 156 bng 20 250 50 0 empty empty empty 0 -10 0 12 #dfdfdf #000000 #000000;
