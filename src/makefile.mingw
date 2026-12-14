@@ -156,32 +156,32 @@ OBJC = $(OBJ) $(PAOBJ) $(ASIOOBJ) $(PMOBJ)
 all: $(PDDLL) $(PDEXEC) $(PDSEND) $(PDRECEIVE) $(PDCOM)
 
 $(OBJ) : %.o : %.c
-	$(CC) $(CFLAGS) $(GFLAGS) $(INCLUDE) -c -o $*.o $*.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(GFLAGS) $(INCLUDE) -c -o $*.o $*.c
 
 $(GOBJ) : %.o : %.c
-	$(CC) $(CFLAGS) $(GFLAGS) $(GINCLUDE) -c -o $*.o $*.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(GFLAGS) $(GINCLUDE) -c -o $*.o $*.c
 
 $(SROBJ) : %.o : %.c
-	$(CC) $(CFLAGS) $(GFLAGS) $(INCLUDE) -c -o $*.o $*.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(GFLAGS) $(INCLUDE) -c -o $*.o $*.c
 
 $(PAOBJ) : %.o : %.c
-	$(CC) $(CFLAGS) $(GFLAGS) $(INCPA) -c -o $*.o $*.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(GFLAGS) $(INCPA) -c -o $*.o $*.c
 
 $(ASIOOBJ) : %.o : %.cpp
-	$(CXX) $(CFLAGS) $(INCPA) -c -o $*.o $*.cpp
+	$(CXX) $(CPPFLAGS) $(CFLAGS) $(INCPA) -c -o $*.o $*.cpp
 
 $(PMOBJ) : %.o : %.c
-	$(CC) $(CFLAGS) $(GFLAGS) $(PMINCLUDE) -c -o $*.o $*.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(GFLAGS) $(PMINCLUDE) -c -o $*.o $*.c
 
 $(VOBJ) : %.o : %.c
-	$(CC) $(CFLAGS) $(GFLAGS) $(INCLUDE) -c -o $*.o $*.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(GFLAGS) $(INCLUDE) -c -o $*.o $*.c
 
 $(PDSEND): $(EXECDIR) u_pdsend.o s_net.o
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $(PDSEND) u_pdsend.o s_net.o $(LIBS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $(PDSEND) u_pdsend.o s_net.o $(LIBS)
 	$(STRIP) $(PDSEND)
 
 $(PDRECEIVE): $(EXECDIR) u_pdreceive.o s_net.o
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $(PDRECEIVE) u_pdreceive.o s_net.o $(LIBS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $(PDRECEIVE) u_pdreceive.o s_net.o $(LIBS)
 	$(STRIP) $(PDRECEIVE)
 
 $(PDEXEC): $(EXECDIR) s_entry.o pd.res
