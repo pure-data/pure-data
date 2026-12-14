@@ -570,6 +570,9 @@ AS_IF([test "${asio}" = "yes"],
   tmp_cppflags="${CPPFLAGS}"
   CPPFLAGS="${CPPFLAGS} -I${srcdir}/asio/ASIOSDK/ -I${srcdir}/asio/ASIOSDK/common/ -I${srcdir}/asio/ASIOSDK/host/ -I${srcdir}/asio/ASIOSDK/host/pc"
   AC_CHECK_HEADERS([asio.h asiodrivers.h], [], [asio=no])
+  AC_CHECK_TYPES([ASIOInt32], [], [
+    AC_DEFINE([ASIOInt32], long, [define a the ASIOInt32 type for older ASIO SDKs])
+  ], [[#include "asio.h"]])
   AS_IF([test "${asio}" = "no"],
     AC_MSG_WARN([ASIO SDK not found... skipping (See asio/README.txt)]))
   CPPFLAGS="${tmp_cppflags}"
