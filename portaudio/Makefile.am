@@ -78,8 +78,9 @@ if MINGW
 AM_CPPFLAGS += -DWINVER=0x0502 -D_WIN32_WINNT=0x0502
 endif
 AM_CPPFLAGS += \
+    -I$(top_srcdir)/asio/ASIOSDK \
     -I$(top_srcdir)/asio/ASIOSDK/common -I$(top_srcdir)/asio/ASIOSDK/host \
-	-I$(top_srcdir)/asio/ASIOSDK/host/pc
+    -I$(top_srcdir)/asio/ASIOSDK/host/pc
 libportaudio_a_SOURCES += \
     portaudio/src/hostapi/asio/iasiothiscallresolver.cpp \
     portaudio/src/hostapi/asio/pa_asio.cpp
