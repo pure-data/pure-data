@@ -6,7 +6,11 @@
 #include <gtk/gtk.h>
 #include <glib/gi18n.h>
 #include "pdgtk.h"
+#ifdef _WIN32
+#include <winsock2.h>
+#else
 #include <sys/socket.h>
+#endif
 
 GtkWidget *gtk_mainwindow;
 
