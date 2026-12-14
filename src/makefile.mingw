@@ -48,7 +48,7 @@ PADIR = $(pd_src)/portaudio/portaudio
 
 asiodir := $(firstword $(wildcard $(pd_src)/lib/ASIOSDK $(pd_src)/asio/ASIOSDK))
 ASIODIR ?= $(asiodir)
-ASIOINC = -I$(ASIODIR)/common -I$(ASIODIR)/host -I$(ASIODIR)/host/pc
+ASIOINC = -I$(ASIODIR) -I$(ASIODIR)/common -I$(ASIODIR)/host -I$(ASIODIR)/host/pc
 INCPA = -I$(PADIR)/include -I$(PADIR)/src/common -I$(PADIR)/src/os/win \
       $(ASIOINC)
 INCLUDE = -I$(pd_src)/src
