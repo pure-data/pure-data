@@ -1,4 +1,13 @@
-OBJ = pdgtk.o tclparser.o canvas.o net.o ../../pd/src/s_net.o
+target.triplet := $(subst -, ,$(shell $(CC) -dumpmachine))
+
+ifneq ($(filter mingw% cygwin%, $(target.triplet)),)
+  LIBS = -lws2_32
+else
+  LIBS = -lc
+endif
+
+
+OBJ = pdgtk.o tclparser.o canvas.o net.o ../src/s_net.o
 
 PKG_CONFIG ?= pkg-config
 gtk.cflags := $(shell $(PKG_CONFIG) --cflags gtk4)
@@ -9,7 +18,7 @@ tcl.libs := $(shell $(PKG_CONFIG) --libs tcl)
 CFLAGS = -g
 CFLAGS += $(gtk.cflags) $(tcl.cflags)
 
-LIBS = -lc
+
 LIBS += $(gtk.libs) $(tcl.libs)
 
 pdgtk: $(OBJ)
