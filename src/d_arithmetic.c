@@ -80,11 +80,12 @@ static void any_binop_dsp(t_signal **sp,
                     4, sp[1]->s_vec, sp[0]->s_vec, sp[2]->s_vec, (t_int)bign1);
         else
         {
-                /* operate on two scalars to make a vector, needing two ops */
+                /* operate on two scalars (or 1-sample vectors) to make a vector */
             dsp_add(perf_vs, 4,
                 sp[0]->s_vec, sp[1]->s_vec, sp[2]->s_vec, (t_int)1);
-            dsp_add_scalarcopy(sp[2]->s_vec, sp[2]->s_vec,
-                (t_int)sp[2]->s_length);
+            if (sp[2]->s_length > 1)
+                dsp_add_scalarcopy(sp[2]->s_vec, sp[2]->s_vec,
+                    (t_int)sp[2]->s_length);
         }
     }
 }
