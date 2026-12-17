@@ -456,6 +456,7 @@ static void my_numbox_motion(t_my_numbox *x, t_floatarg dx, t_floatarg dy,
     t_floatarg up)
 {
     double k2 = 1.0;
+    t_float oldval = x->x_val;
     if (up != 0)
         return;
 
@@ -467,7 +468,10 @@ static void my_numbox_motion(t_my_numbox *x, t_floatarg dx, t_floatarg dy,
         x->x_val -= k2*dy;
     my_numbox_clip(x);
     sys_queuegui(x, x->x_gui.x_glist, my_numbox_draw_update);
-    my_numbox_bang(x);
+        /* only output if the value actually changed (e.g. not when the
+           motion was purely horizontal or the value is pinned at min/max) */
+    if (x->x_val != oldval)
+        my_numbox_bang(x);
 }
 
 static void my_numbox_click(t_my_numbox *x, t_floatarg xpos, t_floatarg ypos,
