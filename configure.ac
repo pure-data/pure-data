@@ -564,10 +564,19 @@ AC_ARG_ENABLE([asio],
     [AS_HELP_STRING([--enable-asio], [use ASIO audio driver])],
     [asio=$enableval])
 test "${WINDOWS}" = "yes" || asio=no
+
 AS_IF([test "${asio}" = "yes"],
-    test -f "${srcdir}"/asio/ASIOSDK/common/asio.h || asio=no
-    AS_IF([test "${asio}" = "no"],
-        AC_MSG_WARN([ASIO SDK not found... skipping (See asio/README.txt)]))
+  AC_LANG_PUSH(C++)
+  tmp_cppflags="${CPPFLAGS}"
+  CPPFLAGS="${CPPFLAGS} -I${srcdir}/asio/ASIOSDK/ -I${srcdir}/asio/ASIOSDK/common/ -I${srcdir}/asio/ASIOSDK/host/ -I${srcdir}/asio/ASIOSDK/host/pc"
+  AC_CHECK_HEADERS([asio.h asiodrivers.h], [], [asio=no])
+  AC_CHECK_TYPES([ASIOInt32], [], [
+    AC_DEFINE([ASIOInt32], long, [define a the ASIOInt32 type for older ASIO SDKs])
+  ], [[#include "asio.h"]])
+  AS_IF([test "${asio}" = "no"],
+    AC_MSG_WARN([ASIO SDK not found... skipping (See asio/README.txt)]))
+  CPPFLAGS="${tmp_cppflags}"
+  AC_LANG_POP(C++)
 )
 
 #### WASAPI ####
