@@ -1154,7 +1154,7 @@ static void gatom_vis(t_gobj *z, t_glist *glist, int vis)
                 3, tags,
                 (double)x1, (double)y1,
                 canvas_realizedollar(x->a_glist, x->a_label)->s_name,
-                gatom_fontsize(x),
+                sys_hostfontsize(gatom_fontsize(x), 1),
                 THISGUI->i_foregroundcolor);
         }
         else pdgui_vmess("pdtk_canvas_delete", "cs",

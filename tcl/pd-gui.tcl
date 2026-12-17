@@ -134,7 +134,18 @@ set host ""
 set port 0
 
 # canvas font, received from pd in pdtk_pd_startup, set in s_main.c
-set font_family "courier"
+set font_families {
+    "DejaVu Sans Mono"
+    "Bitstream Vera Sans Mono"
+    "Menlo"
+    "Monaco"
+    "Inconsolata"
+    "Courier 10 Pitch"
+    "Andale Mono"
+    "Droid Sans Mono"
+}
+
+set font_family "Courier"
 set font_weight "normal"
 # sizes of chars for each of the Pd fixed font sizes:
 # width(pixels)  height(pixels)
@@ -345,6 +356,8 @@ proc init_for_platform {} {
                 # hack until DVSM bug is fixed on macOS 10.15+
                 set ::font_family "Menlo"
             }
+            # prefer the default font if a user-supplied font-face cannot be found
+            set ::font_families [ linsert $::font_families 0 $::font_family ]
             option add *DialogWindow*background "#E8E8E8" startupFile
             option add *DialogWindow*Entry.highlightBackground "#E8E8E8" startupFile
             option add *DialogWindow*Button.highlightBackground "#E8E8E8" startupFile
@@ -417,6 +430,7 @@ proc init_for_platform {} {
             set ::cursor_editmode_resize "sb_h_double_arrow"
         }
     }
+
 }
 
 # ------------------------------------------------------------------------------
@@ -444,11 +458,7 @@ proc get_font_for_size {fsize} {
 # always do a good job of choosing in respect to Pd's needs.  So this chooses
 # from a list of fonts that are known to work well with Pd.
 proc find_default_font {} {
-    set testfonts {
-        "DejaVu Sans Mono" "Bitstream Vera Sans Mono" "Menlo" "Monaco" \
-        "Inconsolata" "Courier 10 Pitch" "Andale Mono" "Droid Sans Mono"
-    }
-    foreach family $testfonts {
+    foreach family $::font_families {
         if {[lsearch -exact -nocase [font families] $family] > -1} {
             set ::font_family $family
             break
