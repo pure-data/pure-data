@@ -2736,13 +2736,21 @@ void canvas_mouse(t_canvas *x, t_floatarg xpix, t_floatarg ypix,
 int canvas_isconnected (t_canvas *x, t_text *ob1, int n1,
     t_text *ob2, int n2)
 {
-    t_linetraverser t;
+    t_outlet *op;
     t_outconnect *oc;
-    linetraverser_start(&t, x);
-    while ((oc = linetraverser_next(&t)))
-        if (t.tr_ob == ob1 && t.tr_outno == n1 &&
-            t.tr_ob2 == ob2 && t.tr_inno == n2)
-                return (1);
+    (void)x;
+    if (!ob1 || !ob2 || n1 < 0 || n2 < 0 || !pd_checkobject(&ob1->te_g.g_pd))
+        return (0);
+    oc = obj_starttraverseoutlet(ob1, &op, n1);
+    while (oc)
+    {
+        t_object *dest;
+        t_inlet *inlet;
+        int which;
+        oc = obj_nexttraverseoutlet(oc, &dest, &inlet, &which);
+        if (dest == ob2 && which == n2)
+            return (1);
+    }
     return (0);
 }
 
