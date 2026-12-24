@@ -558,6 +558,12 @@ void canvas_setgraph(t_glist *x, int flag, int nogoprect);
 
 static void canvas_coords(t_glist *x, t_symbol *s, int argc, t_atom *argv)
 {
+        /* erase ourself in the parent window before changing the GOP area;
+        afterward gobj_vis() would skip objects that aren't inside the new
+        area, leaving "ghosts" of them behind. */
+    if (glist_isgraph(x) && x->gl_owner && !x->gl_isclone && !x->gl_loading
+        && glist_isvisible(x->gl_owner))
+            gobj_vis(&x->gl_gobj, x->gl_owner, 0);
     x->gl_x1 = atom_getfloatarg(0, argc, argv);
     x->gl_y1 = atom_getfloatarg(1, argc, argv);
     x->gl_x2 = atom_getfloatarg(2, argc, argv);
