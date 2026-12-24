@@ -399,7 +399,7 @@ static void canvas_undomenu(t_canvas *x)
         that be undo-able, even though you go into run mode (or use ctrl
         key) to do it?  This needs to be reconsidered as the scalar
         editing features evolve. */
-    if (!x->gl_edit && x->gl_editor->e_textedfor &&
+    if (!x->gl_edit && x->gl_editor && x->gl_editor->e_textedfor &&
         x->gl_editor->e_textdirty)
             rtext_untype(x->gl_editor->e_textedfor);
     else canvas_undo_undo(x);
@@ -4572,6 +4572,8 @@ static void canvas_cycleselect(t_canvas*x, t_float foffset)
 static void canvas_reselect(t_canvas *x)
 {
     t_gobj *g, *gwas;
+    if (!x->gl_editor)  /* ignore if invisible */
+        return;
         /* if someone is text editing, and if only one object is
            selected,  deselect everyone and reselect.  */
     if (glist_textedfor(x))
