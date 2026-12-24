@@ -2017,6 +2017,7 @@ void canvas_setgraph(t_glist *x, int flag, int nogoprect)
 {
     int can_graph_on_parent = x->gl_owner && !x->gl_isclone && !x->gl_loading
         && glist_isvisible(x->gl_owner);
+    t_canvas *cleared = 0;  /* window whose rtexts we got rid of, if any */
     if (!flag && glist_isgraph(x))
     {
         if (can_graph_on_parent)
@@ -2025,6 +2026,7 @@ void canvas_setgraph(t_glist *x, int flag, int nogoprect)
                 should appear on, so the rtexts will have to move.  So we
                 nuke them; they'll be recreated in the correct glist next
                 time each one is asked for. */
+        cleared = glist_getcanvas(x);
         glist_clearrtexts(x);
         x->gl_isgraph = x->gl_hidetext = 0;
         if (can_graph_on_parent)
@@ -2045,7 +2047,10 @@ void canvas_setgraph(t_glist *x, int flag, int nogoprect)
             gobj_vis(&x->gl_gobj, x->gl_owner, 0);
             /* only clear rtexts when transitioning into GOP */
         if (!glist_isgraph(x))
+        {
+            cleared = glist_getcanvas(x);
             glist_clearrtexts(x);
+        }
         x->gl_isgraph = 1;
         x->gl_hidetext = !(!(flag&2));
         x->gl_goprect = !nogoprect;
@@ -2057,6 +2062,12 @@ void canvas_setgraph(t_glist *x, int flag, int nogoprect)
             canvas_fixlinesfor(x->gl_owner, &x->gl_obj);
         }
     }
+        /* as in glist_menu_open(), redraw the entire window since the texts in
+        it still have the tags of the old rtexts.  Otherwise they couldn't be
+        erased any more, or would even disappear along with some other text
+        whose new rtext happens to reuse the tag. */
+    if (cleared && cleared->gl_havewindow)
+        canvas_redraw(cleared);
 }
 
 void garray_properties(t_garray *x);
