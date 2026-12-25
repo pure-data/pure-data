@@ -8,24 +8,37 @@
 #define A_PDSEMI A_SEMI
 #endif
 
+    /* each stream is used by one thread only, so its lock isn't needed; taking
+    it for every byte makes the transfer much slower, especially on macOS */
+#ifdef _WIN32
+#define PD_TILDE_GETC getc
+#define PD_TILDE_PUTC putc
+#else
+#define PD_TILDE_GETC getc_unlocked
+#define PD_TILDE_PUTC putc_unlocked
+#endif
+
 static void pd_tilde_putfloat(float f, FILE *fd)
 {
-    putc(A_PDFLOAT, fd);
-    fwrite(&f, sizeof(f), 1, fd);
+    const unsigned char *bytes = (const unsigned char *)&f;
+    int i;
+    PD_TILDE_PUTC(A_PDFLOAT, fd);
+    for (i = 0; i < (int)sizeof(f); i++)
+        PD_TILDE_PUTC(bytes[i], fd);
 }
 
 static void pd_tilde_putsymbol(t_symbol *s, FILE *fd)
 {
     const char *sp = s->s_name;
-    putc(A_PDSYMBOL, fd);
+    PD_TILDE_PUTC(A_PDSYMBOL, fd);
     do
-        putc(*sp, fd);
+        PD_TILDE_PUTC(*sp, fd);
     while (*sp++);
 }
 
 static void pd_tilde_putsemi(FILE *fd)
 {
-    putc(A_PDSEMI, fd);
+    PD_TILDE_PUTC(A_PDSEMI, fd);
 }
 
 static int pd_tilde_getatom(t_atom *ap, FILE *fd)
@@ -33,7 +46,7 @@ static int pd_tilde_getatom(t_atom *ap, FILE *fd)
     char buf[MAXPDSTRING];
     while (1)
     {
-        int type = getc(fd), fill;
+        int type = PD_TILDE_GETC(fd), fill;
         float f;
         switch (type)
         {
@@ -43,16 +56,19 @@ static int pd_tilde_getatom(t_atom *ap, FILE *fd)
             SETSEMI(ap);
             return (1);
         case A_PDFLOAT:
-            if (fread(&f, sizeof(f), 1, fd) >= 1)
+            for (fill = 0; fill < (int)sizeof(f); fill++)
             {
-                SETFLOAT(ap, f);
-                return (1);
+                int c = PD_TILDE_GETC(fd);
+                if (c == EOF)
+                    return (0);
+                ((unsigned char *)&f)[fill] = c;
             }
-            else return (0);
+            SETFLOAT(ap, f);
+            return (1);
         case A_PDSYMBOL:
             for (fill = 0; fill < MAXPDSTRING; fill++)
             {
-                int c = getc(fd);
+                int c = PD_TILDE_GETC(fd);
                 if (c == EOF)
                     return (0);
                 else buf[fill] = c;

@@ -70,15 +70,24 @@ static int readasciimessage(t_binbuf *b)
 
 static int readbinmessage(t_binbuf *b)
 {
+        /* collect atoms, as binbuf_add() reallocates the binbuf each time */
+    t_atom at[256];
+    int n = 0;
     binbuf_clear(b);
     while (1)
     {
-        t_atom at;
-        if (!pd_tilde_getatom(&at, stdin))
+        if (!pd_tilde_getatom(&at[n], stdin))
             return (0);
-        else if (at.a_type == A_SEMI)
+        else if (at[n].a_type == A_SEMI)
+        {
+            binbuf_add(b, n, at);
             return (1);
-        else binbuf_add(b, 1, &at);
+        }
+        else if (++n == 256)
+        {
+            binbuf_add(b, n, at);
+            n = 0;
+        }
     }
 }
 
