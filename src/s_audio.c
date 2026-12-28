@@ -376,6 +376,10 @@ void sys_do_reopen_audio(void)
     audio_compact_and_count_channels(&as.a_noutdev, as.a_outdevvec,
         as.a_choutdevvec, &totaloutchans, MAXAUDIOOUTDEV);
     sys_setchsr(totalinchans, totaloutchans, as.a_srate);
+        /* external schedulers do their own audio I/O.  Don't open a device if
+        DSP is turned on before pd_extern_sched() has set the API to none. */
+    if (sys_externalschedlib)
+        return;
     if (!as.a_nindev && !as.a_noutdev)
     {
         sched_set_using_audio(SCHED_AUDIO_NONE);
