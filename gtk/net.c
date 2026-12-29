@@ -1,24 +1,47 @@
 /* net.c - open a local TCP socket to Pd */
 
 
+#ifdef _WIN32
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include <windows.h>
+#else
 #include <netdb.h>
 #include <sys/socket.h>
 #include <netinet/tcp.h>
-#include <stdio.h>
-#include <string.h>
-#include <errno.h>
-#include <stdlib.h>
-#ifndef _WIN32
 #include <unistd.h>
 #include <fcntl.h>
 #include <sys/ioctl.h>
 #include <sys/time.h>
 #endif
-#include "../../pd/src/s_net.h"
+
+#include <stdio.h>
+#include <string.h>
+#include <errno.h>
+#include <stdlib.h>
+#include "../src/s_net.h"
 
 #include "pdgtk.h"
 static int socket_fd = -1;
 #define MAXPDARG 100
+
+static int net_init(void)
+{
+#ifdef _WIN32
+    static int initialized = 0;
+    if (!initialized)
+    {
+        WSADATA wsa;
+        if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0)
+        {
+            fprintf(stderr, "WSAStartup failed\n");
+            return (-1);
+        }
+        initialized = 1;
+    }
+#endif
+    return (0);
+}
 
 static void sys_sockerror(const char *s)
 {
@@ -33,6 +56,11 @@ int socket_open(int portno)
     int sockfd, poodle = 1;
     struct sockaddr_in server;
     struct hostent *hp;
+
+    if (net_init() < 0)
+        return (-1);
+
+    memset(&server, 0, sizeof(server));
 
     server.sin_family = AF_INET;
     hp = gethostbyname("localhost");
@@ -56,7 +84,7 @@ int socket_open(int portno)
         < 0)
     {
         fprintf(stderr, "setsockopt (TCP_NODELAY) failed");
-        close(sockfd);
+        socket_close(sockfd);
         return (-1);
     }
 #endif
@@ -64,7 +92,7 @@ int socket_open(int portno)
     if (connect(sockfd, (struct sockaddr *)(&server), sizeof(server)) < 0)
     {
         perror("connect");
-        close(sockfd);
+        socket_close(sockfd);
         return (-1);
      }
      socket_fd = sockfd;
@@ -193,6 +221,9 @@ int socket_startpd(int argc, char **argv)
    }
 #else /* NOT _WIN32 */
 
+    printf("listening on port: %d\n", portno);
+
+#if 0
 #error windows code not implemented
     pd_snprintf(wishbuf, sizeof(wishbuf), "%s/" PDBINDIR WISH, libdir);
     sys_bashfilename(wishbuf, wishbuf);
@@ -216,6 +247,7 @@ int socket_startpd(int argc, char **argv)
         fprintf(stderr, "could not start %s: %s\n", wishbuf, errbuf);
         return (-1);
     }
+#endif
 #endif /* NOT _WIN32 */
     if (tcl_debug)
         fprintf(stderr, "Waiting for connection request... \n");
@@ -270,6 +302,23 @@ void socket_callback( void)
     int nbytes, i, nused = 0;
     char bashedchar1, bashedchar2, *wheresemi;
     // fprintf(stderr, "read from socket...\n");
+#ifdef _WIN32
+    u_long nonblock = 1;
+    ioctlsocket((SOCKET)pdsockfd, FIONBIO, &nonblock);
+    nbytes = recv(pdsockfd, commands + commandfill,
+        BIGSTRING - commandfill, 0);
+    if (nbytes < 1)
+    {
+        if (nbytes < 0 && WSAGetLastError() == WSAEWOULDBLOCK)
+            return;
+        else if (nbytes < 0)
+        {
+            sys_sockerror("socket");
+            exit(1);
+        }
+        else exit(0);
+    }
+#else
     if ((nbytes = recv(pdsockfd, commands + commandfill,
         BIGSTRING - commandfill, MSG_DONTWAIT)) < 1)
     {
@@ -282,7 +331,10 @@ void socket_callback( void)
         }
         else exit (0);
     }
+#endif
+
     commands[commandfill + nbytes] = 0;
+
     // fprintf(stderr, "read done: \'%s\'\n", commands);
 
         /* find first semicolon - LATER check for escaping */

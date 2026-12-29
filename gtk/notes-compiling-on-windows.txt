@@ -1,0 +1,65 @@
+### compile pdgtk on Windows
+
+Gtk4 is not available for the standard compiler Pd uses (mingw64/mingw-w64-x86_64-gcc)
+but it is for others like mingw-w64-ucrt-x86_64-gcc.
+
+start a MSYS2 shell and install:
+
+
+    pacman -S make autoconf automake libtool
+
+
+set up compiler and stuff:
+
+
+    pacman -S --needed \
+      mingw-w64-ucrt-x86_64-gcc \
+      mingw-w64-ucrt-x86_64-make \
+      mingw-w64-ucrt-x86_64-pkgconf \
+      mingw-w64-ucrt-x86_64-gtk4 \
+      mingw-w64-ucrt-x86_64-tcl
+
+
+close the MSYS2 shell
+
+start a MSYS2 UCRT64 shell and compile Pd via:
+
+
+    cd path/to/pure-data
+    ./autogen.sh
+    ./configure
+    make app
+
+
+note: we only need to compile Pd for file pure-data/src/s_net.o .
+
+change to gtk directory
+
+    cd gtk
+
+compile pdgtk via:
+
+    make -f makefile
+
+start the program via:
+
+    ./pdgtk.exe
+
+you’ll see something like:
+
+~~~
+started tcl interpreter
+socket 1028
+listening on port: 58054
+~~~
+
+then open another shell and cd to the gtk folder and start Pd using
+the -guiport pdgtk is listening:
+
+
+    /c/git/pd-on-ucrt/pure-data/pd-0.57.1/bin/pd -guiport 58054 -nrt -stderr test1.pd
+
+
+note that currently we can’t open other patches than test.pd because slashes
+in paths are broken. also note that pdgtk.exe works only from a UCRT64 shell
+because all supporting GTK4 dlls are founded (for now) only by this shell.
