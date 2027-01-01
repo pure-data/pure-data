@@ -2165,6 +2165,23 @@ noinletnum:
         case '7':
         case '8':
         case '9':
+                /*
+                 * a name starting with digits, as made by the expansion of
+                 * $0 in "$0_name" or "$0_name[$f1]": not a number
+                 */
+                for (p = expr->exp_str; isdigit((int)*p); p++)
+                        ;
+                if (*p == '_' && isdigit((int)expr->exp_str[-1])) {
+                        p = --expr->exp_str;
+                        for (i = 0; name_ok(*p); i++)
+                                p++;
+                        eptr->ex_ptr = (char *)fts_malloc(i + 1);
+                        strncpy(eptr->ex_ptr, expr->exp_str, (int) i);
+                        (eptr->ex_ptr)[i] = 0;
+                        expr->exp_str = p;
+                        eptr->ex_type = ET_STR;
+                        break;
+                }
                 p = atoif(--expr->exp_str, &eptr->ex_int, &eptr->ex_type);
                 if (!p)
                         return (1);
