@@ -338,6 +338,7 @@ t_garray *graph_array(t_glist *gl, t_symbol *s, t_symbol *templateargsym,
         style, 1);
     template_setfloat(template, gensym("linewidth"), x->x_scalar->sc_vec,
         ((style == PLOTSTYLE_POINTS) ? 2 : 1), 1);
+    template_setfloat(template, gensym("color"), x->x_scalar->sc_vec, -1, 1);
     template_setfloat(template, gensym("v"), x->x_scalar->sc_vec, 1, 1);
 
            /* bashily unbind #A -- this would create garbage if #A were
@@ -809,7 +810,8 @@ static void garray_save(t_gobj *z, t_binbuf *b)
         t_float fval;
         style = template_getfloat(
             scalartemplate, gensym("color"), x->x_scalar->sc_vec, 1);
-        binbuf_addv(b, "ssi;", gensym("#A"), gensym("color"), style);
+        if (style >= 0)
+            binbuf_addv(b, "ssi;", gensym("#A"), gensym("color"), style);
 
         fval = template_getfloat(
             scalartemplate, gensym("linewidth"), x->x_scalar->sc_vec, 1);
